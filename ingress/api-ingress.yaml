@@ -26,3 +26,29 @@ spec:
                 name: backend
                 port:
                   number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api-actuator-block-ingress
+  namespace: moment-seoul
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/whitelist-source-range: "127.0.0.1/32"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.momentseoul.site
+      secretName: api-momentseoul-tls
+  rules:
+    - host: api.momentseoul.site
+      http:
+        paths:
+          - path: /actuator
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8080
