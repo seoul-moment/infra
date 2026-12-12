@@ -9,7 +9,7 @@ metadata:
     app.kubernetes.io/part-of: moment-seoul
 spec:
   replicas: 1
-  revisionHistoryLimit: 5
+  revisionHistoryLimit: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
