@@ -18,6 +18,7 @@
 | `momentseoul.site` | `frontend` | `80` | Vue 3 PWA |
 | `api.momentseoul.site` | `backend` | `8080` | Spring Boot 4 / Java 25 |
 | `images.momentseoul.site` | `seaweedfs` | `8333` | SeaweedFS S3 (`moment-seoul-images` 공개 읽기) |
+| `files.momentseoul.site` | `seaweedfs` | `8888` | SeaweedFS Filer 웹 UI (Basic Auth 보호) |
 | `argocd.momentseoul.site` | `argocd-server` (`argocd` ns) | `80` | ArgoCD UI (`server.insecure: "true"`) |
 
 ## 디렉토리 구조

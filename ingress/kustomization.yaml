@@ -7,3 +7,4 @@ resources:
   - api-ingress.yaml
   - web-ingress.yaml
   - images-ingress.yaml
+  - seaweedfs-ui-ingress.yaml
