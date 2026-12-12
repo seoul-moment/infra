@@ -5,7 +5,7 @@
 ## 아키텍처 개요
 
 - **클러스터:** OCI OKE (`linux/arm64`, Ampere)
-- **GitOps:** ArgoCD (App-of-Apps 패턴, `sync-wave` 기반 순서 제어)
+- **GitOps:** ArgoCD (단일 통합 Application `moment-seoul`, 루트 `kustomization.yaml`)
 - **네임스페이스:** `moment-seoul` (ArgoCD는 `argocd`)
 - **스토리지:** OCI Block Volume (`storageClassName: oci-bv-retain`, `reclaimPolicy: Retain`, MySQL 50Gi / SeaweedFS 50Gi), Redis `emptyDir`
 - **Ingress / TLS:** `ingress-nginx` + `cert-manager` (Let's Encrypt HTTP-01)
@@ -24,18 +24,10 @@
 
 ```text
 .
+├── kustomization.yaml              # 전체 리소스 통합 Kustomization
 ├── argocd/
 │   ├── project.yaml                # ArgoCD AppProject (moment-seoul)
-│   ├── root-app.yaml               # App-of-Apps 루트 Application
-│   └── apps/                       # sync-wave별 Application
-│       ├── infra.yaml              # wave 0: Namespace, StorageClass(oci-bv-retain), ClusterIssuer
-│       ├── mysql.yaml              # wave 1: MySQL 8
-│       ├── redis.yaml              # wave 1: Redis 7
-│       ├── seaweedfs.yaml          # wave 1: SeaweedFS S3
-│       ├── backend.yaml            # wave 2: Spring Boot 백엔드
-│       ├── frontend.yaml           # wave 2: Vue 3 PWA 프론트엔드
-│       ├── ingress.yaml            # wave 3: 서비스 Ingress + TLS
-│       └── argocd-ingress.yaml     # wave 3: ArgoCD UI Ingress + server.insecure 설정
+│   └── application.yaml            # 단일 ArgoCD Application (moment-seoul)
 ├── infra/                          # Namespace, StorageClass & Let's Encrypt ClusterIssuer
 ├── apps/
 │   ├── backend/                    # Kustomize (CD에서 newTag 자동 갱신)

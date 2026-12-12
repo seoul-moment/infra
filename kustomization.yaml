@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - infra
+  - apps/mysql
+  - apps/redis
+  - apps/seaweedfs
+  - apps/backend
+  - apps/frontend
+  - ingress
+  - ingress/argocd

@@ -3,6 +3,7 @@ kind: StorageClass
 metadata:
   name: oci-bv-retain
   annotations:
+    argocd.argoproj.io/sync-wave: "-1"
     argocd.argoproj.io/sync-options: Prune=false
 provisioner: blockvolume.csi.oraclecloud.com
 reclaimPolicy: Retain

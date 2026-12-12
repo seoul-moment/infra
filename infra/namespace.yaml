@@ -5,4 +5,5 @@ metadata:
   labels:
     app.kubernetes.io/part-of: moment-seoul
   annotations:
+    argocd.argoproj.io/sync-wave: "-1"
     argocd.argoproj.io/sync-options: Prune=false

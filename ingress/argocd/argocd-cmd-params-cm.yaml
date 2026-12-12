@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/name: argocd-cmd-params-cm
     app.kubernetes.io/part-of: argocd
   annotations:
-    argocd.argoproj.io/sync-options: Prune=false
+    argocd.argoproj.io/sync-options: Prune=false,ServerSideApply=true
 data:
   # TLS is terminated at ingress-nginx; run argocd-server in insecure HTTP mode to avoid redirect loops.
   server.insecure: "true"
