@@ -1,0 +1,17 @@
+# Secrets and sensitive files (never commit!)
+*.secret.yaml
+*-secret.yaml
+secrets/
+.env
+.env.*
+kubeconfig
+*.kubeconfig
+*.pem
+*.key
+*.crt
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
