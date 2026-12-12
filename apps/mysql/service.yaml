@@ -16,6 +16,10 @@ spec:
       port: 3306
       targetPort: mysql
       protocol: TCP
+    - name: metrics
+      port: 9104
+      targetPort: metrics
+      protocol: TCP
 ---
 apiVersion: v1
 kind: Service

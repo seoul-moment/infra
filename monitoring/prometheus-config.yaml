@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: moment-seoul
+  labels:
+    app: prometheus
+    app.kubernetes.io/name: prometheus
+    app.kubernetes.io/part-of: moment-seoul
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 30s
+      evaluation_interval: 30s
+
+    scrape_configs:
+      - job_name: prometheus
+        static_configs:
+          - targets: ["localhost:9090"]
+
+      - job_name: mysql
+        static_configs:
+          - targets: ["mysql.moment-seoul.svc.cluster.local:9104"]
+            labels:
+              service: mysql
+
+      - job_name: redis
+        static_configs:
+          - targets: ["redis.moment-seoul.svc.cluster.local:9121"]
+            labels:
+              service: redis
+
+      - job_name: seaweedfs
+        static_configs:
+          - targets: ["seaweedfs.moment-seoul.svc.cluster.local:9324"]
+            labels:
+              service: seaweedfs
+
+      - job_name: backend
+        metrics_path: /actuator/prometheus
+        static_configs:
+          - targets: ["backend.moment-seoul.svc.cluster.local:8080"]
+            labels:
+              service: backend
+
+      - job_name: kube-state-metrics
+        static_configs:
+          - targets: ["kube-state-metrics.moment-seoul.svc.cluster.local:8080"]
+
+      - job_name: node-exporter
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names:
+                - moment-seoul
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            action: keep
+            regex: node-exporter
+          - source_labels: [__meta_kubernetes_endpoint_node_name]
+            target_label: node
+          - source_labels: [__meta_kubernetes_endpoint_node_name]
+            target_label: instance

@@ -1,0 +1,207 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-provisioning
+  namespace: moment-seoul
+  labels:
+    app: grafana
+    app.kubernetes.io/name: grafana
+    app.kubernetes.io/part-of: moment-seoul
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus.moment-seoul.svc.cluster.local:9090
+        isDefault: true
+        editable: false
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: moment-seoul
+        orgId: 1
+        folder: Moment Seoul
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: moment-seoul
+  labels:
+    app: grafana
+    app.kubernetes.io/name: grafana
+    app.kubernetes.io/part-of: moment-seoul
+data:
+  moment-seoul-overview.json: |
+    {
+      "uid": "moment-seoul-overview",
+      "title": "Moment Seoul — 통합 모니터링",
+      "tags": ["moment-seoul", "oke", "overview"],
+      "timezone": "Asia/Seoul",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "30s",
+      "time": { "from": "now-1h", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "type": "stat",
+          "title": "수집 타겟 상태 (UP / DOWN)",
+          "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "up", "legendFormat": "{{job}} ({{instance}})", "refId": "A" }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "red", "value": null },
+                  { "color": "green", "value": 1 }
+                ]
+              }
+            }
+          },
+          "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "auto", "colorMode": "background", "graphMode": "none" }
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "OKE 노드 CPU 사용률 (%)",
+          "gridPos": { "h": 7, "w": 8, "x": 0, "y": 4 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)", "legendFormat": "{{instance}}", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } }
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "OKE 노드 메모리 사용률 (%)",
+          "gridPos": { "h": 7, "w": 8, "x": 8, "y": 4 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100", "legendFormat": "{{instance}}", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } }
+        },
+        {
+          "id": 4,
+          "type": "timeseries",
+          "title": "OKE 노드 루트 디스크 사용률 (%)",
+          "gridPos": { "h": 7, "w": 8, "x": 16, "y": 4 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "(1 - (node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"})) * 100", "legendFormat": "{{instance}}", "refId": "A" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } }
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "MySQL 8 — QPS & 활성 커넥션",
+          "gridPos": { "h": 7, "w": 12, "x": 0, "y": 11 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "rate(mysql_global_status_queries[5m])", "legendFormat": "Queries/sec", "refId": "A" },
+            { "expr": "mysql_global_status_threads_connected", "legendFormat": "Connected Threads", "refId": "B" },
+            { "expr": "mysql_global_status_threads_running", "legendFormat": "Running Threads", "refId": "C" }
+          ]
+        },
+        {
+          "id": 6,
+          "type": "timeseries",
+          "title": "MySQL 8 — InnoDB 버퍼풀 사용량",
+          "gridPos": { "h": 7, "w": 12, "x": 12, "y": 11 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "mysql_global_status_innodb_buffer_pool_bytes_data", "legendFormat": "Used Data", "refId": "A" },
+            { "expr": "mysql_global_variables_innodb_buffer_pool_size", "legendFormat": "Pool Size", "refId": "B" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "bytes" } }
+        },
+        {
+          "id": 7,
+          "type": "timeseries",
+          "title": "Redis 7 — 메모리 사용량",
+          "gridPos": { "h": 7, "w": 12, "x": 0, "y": 18 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "redis_memory_used_bytes", "legendFormat": "Used Memory", "refId": "A" },
+            { "expr": "redis_memory_max_bytes", "legendFormat": "Max Memory", "refId": "B" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "bytes" } }
+        },
+        {
+          "id": 8,
+          "type": "timeseries",
+          "title": "Redis 7 — 초당 명령어 & 클라이언트",
+          "gridPos": { "h": 7, "w": 12, "x": 12, "y": 18 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "rate(redis_commands_processed_total[5m])", "legendFormat": "Commands/sec", "refId": "A" },
+            { "expr": "redis_connected_clients", "legendFormat": "Connected Clients", "refId": "B" },
+            { "expr": "rate(redis_evicted_keys_total[5m])", "legendFormat": "Evicted Keys/sec", "refId": "C" }
+          ]
+        },
+        {
+          "id": 9,
+          "type": "timeseries",
+          "title": "SeaweedFS — S3 & Filer 요청량 (/s)",
+          "gridPos": { "h": 7, "w": 12, "x": 0, "y": 25 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "sum by (type) (rate(SeaweedFS_s3_request_total[5m]))", "legendFormat": "S3 {{type}}", "refId": "A" },
+            { "expr": "sum by (type) (rate(SeaweedFS_filer_request_total[5m]))", "legendFormat": "Filer {{type}}", "refId": "B" }
+          ]
+        },
+        {
+          "id": 10,
+          "type": "timeseries",
+          "title": "SeaweedFS — 볼륨 디스크 사용량",
+          "gridPos": { "h": 7, "w": 12, "x": 12, "y": 25 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "sum(SeaweedFS_volumeServer_total_disk_size)", "legendFormat": "Total Disk Used", "refId": "A" },
+            { "expr": "sum(SeaweedFS_volumeServer_volumes)", "legendFormat": "Volume Count", "refId": "B" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "bytes" } }
+        },
+        {
+          "id": 11,
+          "type": "timeseries",
+          "title": "Backend (Spring Boot) — JVM 힙 메모리",
+          "gridPos": { "h": 7, "w": 12, "x": 0, "y": 32 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "sum(jvm_memory_used_bytes{job=\"backend\",area=\"heap\"})", "legendFormat": "Heap Used", "refId": "A" },
+            { "expr": "sum(jvm_memory_max_bytes{job=\"backend\",area=\"heap\"})", "legendFormat": "Heap Max", "refId": "B" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "bytes" } }
+        },
+        {
+          "id": 12,
+          "type": "timeseries",
+          "title": "Backend (Spring Boot) — HTTP 요청량 (/s) & 파드 재시작",
+          "gridPos": { "h": 7, "w": 12, "x": 12, "y": 32 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"backend\"}[5m]))", "legendFormat": "HTTP {{status}}", "refId": "A" },
+            { "expr": "sum by (pod) (kube_pod_container_status_restarts_total{namespace=\"moment-seoul\"})", "legendFormat": "Restarts {{pod}}", "refId": "B" }
+          ]
+        }
+      ]
+    }

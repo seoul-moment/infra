@@ -24,6 +24,10 @@ spec:
       port: 9333
       targetPort: master
       protocol: TCP
+    - name: metrics
+      port: 9324
+      targetPort: metrics
+      protocol: TCP
 ---
 apiVersion: v1
 kind: Service

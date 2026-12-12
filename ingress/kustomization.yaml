@@ -8,3 +8,4 @@ resources:
   - web-ingress.yaml
   - images-ingress.yaml
   - seaweedfs-ui-ingress.yaml
+  - grafana-ingress.yaml

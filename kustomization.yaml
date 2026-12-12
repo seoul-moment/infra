@@ -8,5 +8,6 @@ resources:
   - apps/seaweedfs
   - apps/backend
   - apps/frontend
+  - monitoring
   - ingress
   - ingress/argocd

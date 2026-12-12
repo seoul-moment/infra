@@ -39,6 +39,8 @@ spec:
             - -s3=true
             - -s3.port=8333
             - -s3.config=/etc/seaweedfs/s3.json
+            - -metricsPort=9324
+            - -metricsIp=0.0.0.0
           ports:
             - name: s3
               containerPort: 8333
@@ -51,6 +53,9 @@ spec:
               protocol: TCP
             - name: volume
               containerPort: 8080
+              protocol: TCP
+            - name: metrics
+              containerPort: 9324
               protocol: TCP
           env:
             - name: TZ

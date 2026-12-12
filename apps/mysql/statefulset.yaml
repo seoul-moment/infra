@@ -76,6 +76,41 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 3
             failureThreshold: 3
+        - name: mysqld-exporter
+          image: docker.io/prom/mysqld-exporter:v0.21.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - --mysqld.address=127.0.0.1:3306
+            - --mysqld.username=root
+          env:
+            - name: MYSQLD_EXPORTER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_ROOT_PASSWORD
+          ports:
+            - name: metrics
+              containerPort: 9104
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 10m
+              memory: 24Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+          livenessProbe:
+            httpGet:
+              path: /
+              port: metrics
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: metrics
+            initialDelaySeconds: 10
+            periodSeconds: 15
       volumes:
         - name: mysql-config
           configMap:

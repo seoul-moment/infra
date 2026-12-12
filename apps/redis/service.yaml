@@ -16,6 +16,10 @@ spec:
       port: 6379
       targetPort: redis
       protocol: TCP
+    - name: metrics
+      port: 9121
+      targetPort: metrics
+      protocol: TCP
 ---
 apiVersion: v1
 kind: Service
