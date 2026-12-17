@@ -27,7 +27,7 @@
 │   ├── redis/                      # Redis 7 StatefulSet (emptyDir, 비밀번호 인증)
 │   └── seaweedfs/                  # SeaweedFS all-in-one S3 StatefulSet (oci-bv-retain 50Gi)
 ├── monitoring/                     # Prometheus, Grafana, node-exporter, kube-state-metrics
-└── ingress/                        # api / web / images / grafana Ingress 매니페스트
+└── ingress/                        # api / web / images / files / grafana Ingress 매니페스트
     └── argocd/                     # ArgoCD Ingress & argocd-cmd-params-cm
 ```
 
