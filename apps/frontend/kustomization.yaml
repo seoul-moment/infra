@@ -9,4 +9,5 @@ resources:
 
 images:
   - name: ghcr.io/seoul-moment/frontend
-    newTag: latest
+    newName: ghcr.io/chanwonlee/photoshot-front
+    newTag: d986e26
