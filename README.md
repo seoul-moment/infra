@@ -8,7 +8,8 @@
 - **GitOps:** ArgoCD (단일 통합 Application `moment-seoul`, 루트 `kustomization.yaml`)
 - **네임스페이스:** `moment-seoul` (ArgoCD는 `argocd`)
 - **스토리지:** OCI Block Volume (`storageClassName: oci-bv-retain`, `reclaimPolicy: Retain`, MySQL 50Gi / SeaweedFS 50Gi), Redis `emptyDir`
-- **Ingress / TLS:** `ingress-nginx` + `cert-manager` (Let's Encrypt HTTP-01)
+- **Edge:** Cloudflare 프록시 (DDoS · WAF · 원본 IP 은닉, SSL 모드 Full (strict))
+- **Ingress / TLS:** `ingress-nginx` + `cert-manager` (Let's Encrypt DNS-01 via Cloudflare)
 - **컨테이너 레지스트리:** GHCR (Public)
 
 ## 디렉토리 구조
@@ -19,7 +20,9 @@
 ├── argocd/
 │   ├── project.yaml                # ArgoCD AppProject (moment-seoul)
 │   └── application.yaml            # 단일 ArgoCD Application (moment-seoul)
-├── infra/                          # Namespace, StorageClass & Let's Encrypt ClusterIssuer
+├── infra/                          # Namespace, StorageClass & Let's Encrypt ClusterIssuer (DNS-01)
+├── platform/
+│   └── ingress-nginx/values.yaml   # ingress-nginx Helm values (ArgoCD 미관리, helm upgrade로 적용)
 ├── apps/
 │   ├── backend/                    # Kustomize (CD에서 newTag 자동 갱신)
 │   ├── frontend/                   # Kustomize (Vue 3 PWA)
@@ -30,6 +33,48 @@
 └── ingress/                        # api / web / images / grafana Ingress 매니페스트
     └── argocd/                     # ArgoCD Ingress & argocd-cmd-params-cm
 ```
+
+## Cloudflare 구성
+
+모든 도메인은 Cloudflare 프록시(주황 구름)를 거쳐 OCI LB로 들어옵니다.
+
+```text
+User ─HTTPS─▶ Cloudflare (WAF/DDoS) ─HTTPS─▶ OCI LB (Cloudflare IP만 허용) ─▶ ingress-nginx
+```
+
+| 구성 요소 | 설정 | 위치 |
+| --- | --- | --- |
+| SSL/TLS 모드 | **Full (strict)** | Cloudflare 대시보드 |
+| 원본 인증서 | Let's Encrypt **DNS-01** (Cloudflare API 토큰) | `infra/cluster-issuer.yaml` |
+| LB 접근 제한 | `loadBalancerSourceRanges` = Cloudflare IPv4 대역 | `platform/ingress-nginx/values.yaml` |
+| 실제 사용자 IP | `CF-Connecting-IP` 헤더 (Cloudflare 대역만 신뢰), `externalTrafficPolicy: Local` | `platform/ingress-nginx/values.yaml` |
+| 관리 UI 보호 | Cloudflare Access (ArgoCD · Grafana · SeaweedFS Filer UI) | Cloudflare Zero Trust |
+
+### 적용 순서
+
+순서를 지키지 않으면 인증서 발급이나 접속이 끊길 수 있습니다.
+
+1. **DNS 이전:** 서비스 도메인(과 같은 LB를 쓰는 raillo 도메인)을 Cloudflare에 추가하고 네임서버를 변경합니다. 이 단계에서는 레코드를 **DNS only(회색 구름)** 로 둡니다.
+2. **API 토큰 Secret 생성:** 권한 `Zone:DNS:Edit`, `Zone:Zone:Read` (대상 존: 서비스 도메인, raillo 도메인)
+   ```bash
+   kubectl create secret generic cloudflare-api-token -n cert-manager --from-literal=api-token=<TOKEN>
+   ```
+3. **ClusterIssuer DNS-01 전환:** 이 레포 변경을 `main`에 머지하면 ArgoCD가 동기화합니다. `raillo-issuer`는 이 레포 밖 리소스이므로 같은 방식(`dnsZones`에 raillo 도메인 지정)으로 직접 수정합니다.
+4. **갱신 확인:** 인증서 하나를 강제 갱신해 DNS-01이 동작하는지 확인합니다.
+   ```bash
+   cmctl renew -n moment-seoul web-momentseoul-tls
+   kubectl get certificate -A
+   ```
+5. **프록시 활성화:** Cloudflare에서 레코드를 **Proxied(주황 구름)** 로 바꾸고 SSL 모드를 **Full (strict)** 로 설정합니다.
+6. **ingress-nginx 업그레이드:** LB를 Cloudflare 대역으로 제한하고 real IP를 설정합니다.
+   ```bash
+   helm upgrade ingress-nginx ingress-nginx/ingress-nginx -n ingress-nginx \
+     --version 4.15.1 -f platform/ingress-nginx/values.yaml
+   ```
+   적용 후 OCI 콘솔에서 LB의 Security List/NSG 인그레스 규칙이 Cloudflare 대역으로 바뀌었는지, LB IP로 직접 접속하면 차단되는지 확인합니다.
+7. **Cloudflare Access:** ArgoCD, Grafana, SeaweedFS Filer UI 도메인에 Access 애플리케이션을 만들어 팀원만 접근하도록 합니다.
+
+> Cloudflare IP 대역이 바뀌면 `platform/ingress-nginx/values.yaml`의 두 목록(`proxy-real-ip-cidr`, `loadBalancerSourceRanges`)을 함께 갱신합니다. 출처: <https://www.cloudflare.com/ips/>
 
 ## CD 연동 규약
 
