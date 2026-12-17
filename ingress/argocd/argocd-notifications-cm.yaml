@@ -24,8 +24,9 @@ data:
       github-photoshot:
         method: POST
         body: |
-          {"event_type":"backend-deployed","client_payload":{"revision":"{{.app.status.sync.revision}}"}}
+          {"event_type":"backend-deployed","client_payload":{"revision":"{{.app.status.sync.revision}}","image":"{{range .app.status.summary.images}}{{if hasPrefix "ghcr.io/seoul-moment/backend:" .}}{{.}}{{end}}{{end}}"}}
+  # 백엔드 이미지 태그가 바뀌어 배포가 끝났을 때만 1회 발동 (프론트·인프라 변경에는 반응하지 않음)
   trigger.on-deployed: |
-    - when: app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy'
-      oncePer: app.status.sync.revision
+    - when: app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy' and any(app.status.summary.images, {# startsWith 'ghcr.io/seoul-moment/backend:'})
+      oncePer: join(filter(app.status.summary.images, {# startsWith 'ghcr.io/seoul-moment/backend:'}), ',')
       send: [backend-deployed]
