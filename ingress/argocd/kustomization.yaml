@@ -5,5 +5,4 @@ namespace: argocd
 
 resources:
   - argocd-cmd-params-cm.yaml
-  - argocd-notifications-cm.yaml
   - argocd-ingress.yaml

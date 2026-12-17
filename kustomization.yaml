@@ -11,4 +11,3 @@ resources:
   - monitoring
   - ingress
   - ingress/argocd
-  - platform/autopilot-runners

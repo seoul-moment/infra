@@ -21,13 +21,10 @@
 ├── kustomization.yaml              # 전체 리소스 통합 Kustomization
 ├── argocd/
 │   ├── project.yaml                # ArgoCD AppProject (moment-seoul)
-│   ├── application.yaml            # 단일 ArgoCD Application (moment-seoul)
-│   ├── arc-controller-app.yaml     # ARC 컨트롤러 (gha-runner-scale-set-controller, arc-systems)
-│   └── arc-runner-set-app.yaml     # ARC Runner Scale Set (autopilot-runners)
+│   └── application.yaml            # 단일 ArgoCD Application (moment-seoul)
 ├── infra/                          # Namespace, StorageClass & Let's Encrypt ClusterIssuer (DNS-01)
 ├── platform/
-│   ├── ingress-nginx/values.yaml   # ingress-nginx Helm values (ArgoCD 미관리, helm upgrade로 적용)
-│   └── autopilot-runners/          # Runner 네임스페이스, PVC, Egress NetworkPolicy
+│   └── ingress-nginx/values.yaml   # ingress-nginx Helm values (ArgoCD 미관리, helm upgrade로 적용)
 ├── apps/
 │   ├── backend/                    # Kustomize (CD에서 newTag 자동 갱신)
 │   ├── frontend/                   # Kustomize (Vue 3 PWA)
@@ -36,5 +33,5 @@
 │   └── seaweedfs/                  # SeaweedFS all-in-one S3 StatefulSet (oci-bv-retain 50Gi)
 ├── monitoring/                     # Prometheus, Grafana, node-exporter, kube-state-metrics
 └── ingress/                        # api / web / images / files / grafana Ingress 매니페스트
-    └── argocd/                     # ArgoCD Ingress, argocd-cmd-params-cm, argocd-notifications-cm
+    └── argocd/                     # ArgoCD Ingress, argocd-cmd-params-cm
 ```

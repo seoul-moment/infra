@@ -3,8 +3,6 @@ kind: Application
 metadata:
   name: moment-seoul
   namespace: argocd
-  annotations:
-    notifications.argoproj.io/subscribe.on-deployed.github-photoshot: ""
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
