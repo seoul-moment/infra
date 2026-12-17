@@ -49,7 +49,7 @@ User ─HTTPS─▶ Cloudflare (WAF/DDoS) ─HTTPS─▶ OCI LB (Cloudflare IP�
 | SSL/TLS 모드 | **Full (strict)** | Cloudflare 대시보드 |
 | 원본 인증서 | Let's Encrypt **DNS-01** (Cloudflare API 토큰) | `infra/cluster-issuer.yaml` |
 | LB 접근 제한 | `loadBalancerSourceRanges` = Cloudflare IPv4 대역 | `platform/ingress-nginx/values.yaml` |
-| 실제 사용자 IP | `CF-Connecting-IP` 헤더 (Cloudflare 대역만 신뢰), `externalTrafficPolicy: Local` | `platform/ingress-nginx/values.yaml` |
+| 실제 사용자 IP | `CF-Connecting-IP` 헤더 (LB 서브넷 · Cloudflare 대역만 신뢰), `externalTrafficPolicy: Local` | `platform/ingress-nginx/values.yaml` |
 | 관리 UI 보호 | Cloudflare Access (ArgoCD · Grafana · SeaweedFS Filer UI) | Cloudflare Zero Trust |
 
 ### 적용 순서
@@ -73,7 +73,7 @@ User ─HTTPS─▶ Cloudflare (WAF/DDoS) ─HTTPS─▶ OCI LB (Cloudflare IP�
    helm upgrade ingress-nginx ingress-nginx/ingress-nginx -n ingress-nginx \
      --version 4.15.1 -f platform/ingress-nginx/values.yaml
    ```
-   적용 후 OCI 콘솔에서 LB의 Security List/NSG 인그레스 규칙이 Cloudflare 대역으로 바뀌었는지, LB IP로 직접 접속하면 차단되는지 확인합니다.
+   적용 후 OCI 콘솔에서 LB 서브넷 Security List에 Cloudflare 대역 규칙이 추가됐는지 확인하고, **`0.0.0.0/0` → 80/443 규칙은 삭제**합니다(규칙은 합집합이라 남아 있으면 전부 열립니다). LB IP로 직접 접속하면 타임아웃되어야 정상입니다.
 7. **Cloudflare Access:** ArgoCD, Grafana, SeaweedFS Filer UI 도메인에 Access 애플리케이션을 만들어 팀원만 접근하도록 합니다.
 
 > Cloudflare IP 대역이 바뀌면 `platform/ingress-nginx/values.yaml`의 두 목록(`proxy-real-ip-cidr`, `loadBalancerSourceRanges`)을 함께 갱신합니다. 출처: <https://www.cloudflare.com/ips/>
