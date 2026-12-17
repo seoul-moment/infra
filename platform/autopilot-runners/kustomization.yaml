@@ -3,5 +3,4 @@ kind: Kustomization
 
 resources:
   - namespace.yaml
-  - agy-auth-pvc.yaml
   - networkpolicy.yaml

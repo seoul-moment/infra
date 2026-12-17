@@ -28,6 +28,22 @@ spec:
             securityContext:
               fsGroup: 1001
               fsGroupChangePolicy: OnRootMismatch
+            initContainers:
+              - name: init-agy-auth
+                image: ghcr.io/chanwonlee/photoshot-runner:latest
+                command:
+                  - /bin/sh
+                  - -c
+                  - |
+                    mkdir -p /home/runner/.gemini/antigravity-cli
+                    cp /var/run/agy-auth-secret/* /home/runner/.gemini/antigravity-cli/
+                    chmod 600 /home/runner/.gemini/antigravity-cli/*
+                volumeMounts:
+                  - name: agy-auth-secret
+                    mountPath: /var/run/agy-auth-secret
+                    readOnly: true
+                  - name: agy-home
+                    mountPath: /home/runner/.gemini
             containers:
               - name: runner
                 image: ghcr.io/chanwonlee/photoshot-runner:latest
@@ -43,12 +59,14 @@ spec:
                   limits:
                     memory: "3.5Gi"
                 volumeMounts:
-                  - name: agy-auth
+                  - name: agy-home
                     mountPath: /home/runner/.gemini
             volumes:
-              - name: agy-auth
-                persistentVolumeClaim:
-                  claimName: agy-auth-pvc
+              - name: agy-home
+                emptyDir: {}
+              - name: agy-auth-secret
+                secret:
+                  secretName: agy-auth-secret
   destination:
     server: https://kubernetes.default.svc
     namespace: autopilot-runners
