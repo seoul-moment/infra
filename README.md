@@ -4,6 +4,8 @@
 
 ## 아키텍처 개요
 
+![Moment Seoul Infrastructure Architecture](docs/architecture.png)
+
 - **클러스터:** OCI OKE (`linux/arm64`, Ampere)
 - **GitOps:** ArgoCD (단일 통합 Application `moment-seoul`, 루트 `kustomization.yaml`)
 - **네임스페이스:** `moment-seoul` (ArgoCD는 `argocd`)
