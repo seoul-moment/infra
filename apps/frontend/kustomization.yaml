@@ -9,4 +9,4 @@ resources:
 
 images:
   - name: ghcr.io/seoul-moment/frontend
-    newTag: latest
+    newTag: 8ca806e
