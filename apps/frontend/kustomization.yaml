@@ -6,4 +6,4 @@ resources:
   - service.yaml
 images:
   - name: ghcr.io/seoul-moment/frontend
-    newTag: 687d9e9
+    newTag: cd27523
